@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FAF7F2">
+<title>每日财经课</title>
+<style>
+  :root{--paper:#FAF7F2;--primary:#2D3A8C;--gray:#8B8B8B;}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:var(--paper);font-family:"PingFang SC",sans-serif;overscroll-behavior:none;}
+  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;z-index:20;background:linear-gradient(rgba(250,247,242,.95),rgba(250,247,242,0));}
+  .title{font-size:15px;font-weight:700;color:var(--primary);}
+  select{font-size:14px;color:var(--gray);background:transparent;border:1px solid #ddd;border-radius:6px;padding:3px 6px;}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
+  #page{max-width:100vw;max-height:100vh;object-fit:contain;user-select:none;-webkit-user-drag:none;}
+  .zone{position:fixed;top:0;bottom:0;width:30%;z-index:10;}
+  #prev{left:0;} #next{right:0;}
+  #ind{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;
+    font-size:13px;color:var(--gray);z-index:20;letter-spacing:1px;}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:var(--gray);font-size:15px;padding:40px;text-align:center;}
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="dtitle">每日财经课</span>
+  <select id="picker" onchange="goDay(this.value)"></select>
+</header>
+<div id="stage"><img id="page" alt=""></div>
+<div class="zone" id="prev" onclick="nav(-1)"></div>
+<div class="zone" id="next" onclick="nav(1)"></div>
+<div id="ind"></div>
+<div id="err">课程内容加载失败，检查网络后刷新</div>
+<script>
+let manifest=null, dayIdx=-1, pageIdx=0, touchX=0;
+const img=document.getElementById('page');
+
+async function boot(){
+  try{
+    const r=await fetch('manifest.json?'+Date.now());
+    manifest=await r.json();
+    const sel=document.getElementById('picker');
+    manifest.days.forEach((d,i)=>{
+      const o=document.createElement('option');
+      o.value=i; o.textContent='Day '+d.day+' · '+d.title;
+      sel.appendChild(o);
+    });
+    goDay(manifest.days.length-1);
+  }catch(e){ document.getElementById('err').style.display='flex'; }
+}
+function goDay(i){
+  dayIdx=i; pageIdx=0;
+  document.getElementById('picker').value=i;
+  render();
+}
+function nav(d){
+  const day=manifest.days[dayIdx];
+  pageIdx+=d;
+  if(pageIdx<0) pageIdx=0;
+  if(pageIdx>=day.pages) pageIdx=day.pages-1;
+  render();
+}
+function render(){
+  const day=manifest.days[dayIdx];
+  const n=String(pageIdx+1).padStart(2,'0');
+  img.src='days/'+day.dir+'/page-'+n+'.png';
+  document.getElementById('dtitle').textContent='Day '+day.day+' · '+day.title;
+  document.getElementById('ind').textContent=(pageIdx+1)+' / '+day.pages;
+}
+document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)>50) nav(dx<0?1:-1);
+},{passive:true});
+boot();
+</script>
+</body>
+</html>
