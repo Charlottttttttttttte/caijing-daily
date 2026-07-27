@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#FAF7F2">
 <title>每日财经课</title>
 <style>
-  :root{--paper:#FAF7F2;--primary:#2D3A8C;--gray:#8B8B8B;}
+  :root{--paper:#FAF7F2;--primary:#2D3A8C;--accent:#E8613C;--ink:#1E1E1E;--gray:#8B8B8B;--soft:#C9CFEC;}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;background:var(--paper);font-family:"PingFang SC",sans-serif;overscroll-behavior:none;}
   header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
@@ -22,21 +22,40 @@
   #ind{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;
     font-size:13px;color:var(--gray);z-index:20;letter-spacing:1px;}
   #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:var(--gray);font-size:15px;padding:40px;text-align:center;}
+  /* 自测页 */
+  #quiz{position:fixed;inset:0;display:none;flex-direction:column;background:var(--paper);z-index:15;
+    padding:calc(env(safe-area-inset-top) + 70px) 28px calc(env(safe-area-inset-bottom) + 60px);overflow-y:auto;}
+  .qtag{font-size:14px;font-weight:700;letter-spacing:3px;color:var(--primary);margin-bottom:18px;}
+  .qtext{font-size:21px;font-weight:700;line-height:1.6;margin-bottom:28px;}
+  .opt{display:flex;align-items:center;gap:14px;border:2px solid rgba(30,30,30,.3);border-radius:12px;
+    padding:16px 18px;margin-bottom:14px;font-size:17px;line-height:1.5;background:#fff;}
+  .optnum{font-weight:700;color:var(--primary);flex:0 0 24px;font-size:18px;}
+  .opt.right{border-color:var(--primary);background:var(--soft);}
+  .opt.wrong{border-color:var(--accent);background:#FBEAE3;}
+  .opt.dim{opacity:.45;}
+  .verdict{display:none;margin-top:10px;}
+  .vhead{font-size:19px;font-weight:900;margin-bottom:10px;}
+  .vhead.ok{color:var(--primary);}
+  .vhead.no{color:var(--accent);}
+  .vexp{font-size:15px;color:var(--ink);line-height:1.7;border-top:1px solid rgba(30,30,30,.15);padding-top:14px;}
+  .vbtn{display:block;margin:26px auto 0;padding:13px 44px;font-size:16px;font-weight:700;color:#fff;
+    background:var(--primary);border:none;border-radius:24px;}
 </style>
 </head>
 <body>
 <header>
   <span class="title" id="dtitle">每日财经课</span>
-  <select id="picker" onchange="goDay(this.value)"></select>
+  <select id="picker" onchange="goDay(+this.value)"></select>
 </header>
 <div id="stage"><img id="page" alt=""></div>
+<div id="quiz"></div>
 <div class="zone" id="prev" onclick="nav(-1)"></div>
 <div class="zone" id="next" onclick="nav(1)"></div>
 <div id="ind"></div>
 <div id="err">课程内容加载失败，检查网络后刷新</div>
 <script>
-let manifest=null, dayIdx=-1, pageIdx=0, touchX=0;
-const img=document.getElementById('page');
+let manifest=null, dayIdx=-1, seq=[], pos=0, touchX=0;
+const img=document.getElementById('page'), quizEl=document.getElementById('quiz');
 
 async function boot(){
   try{
@@ -51,25 +70,73 @@ async function boot(){
     goDay(manifest.days.length-1);
   }catch(e){ document.getElementById('err').style.display='flex'; }
 }
-function goDay(i){
-  dayIdx=i; pageIdx=0;
-  document.getElementById('picker').value=i;
-  render();
+
+async function goDay(i){
+  dayIdx=i; document.getElementById('picker').value=i;
+  const day=manifest.days[dayIdx];
+  let imgs=[], quizzes=[];
+  try{
+    const cfg=await (await fetch('days/'+day.dir+'/quiz.json?'+Date.now())).json();
+    if(Array.isArray(cfg)) quizzes=cfg;
+    else { imgs=cfg.images||[]; quizzes=cfg.quizzes||[]; }
+  }catch(e){}
+  if(!imgs.length) for(let p=1;p<=day.pages;p++) imgs.push('page-'+String(p).padStart(2,'0')+'.png');
+  seq=imgs.map(s=>({type:'img',src:'days/'+day.dir+'/'+s}));
+  // quizzes: [{after: 第N张图之后(1-based), q, options, answer(0-based), explain}]，多题同位置按顺序排
+  quizzes.sort((a,b)=>a.after-b.after);
+  let off=0;
+  quizzes.forEach(q=>seq.splice(Math.min(q.after+off++,seq.length),0,{type:'quiz',...q}));
+  pos=0; render();
 }
+
 function nav(d){
-  const day=manifest.days[dayIdx];
-  pageIdx+=d;
-  if(pageIdx<0) pageIdx=0;
-  if(pageIdx>=day.pages) pageIdx=day.pages-1;
+  if(document.getElementById('quiz').style.display==='flex') return; // 答题页禁止翻页
+  pos=Math.min(Math.max(pos+d,0),seq.length-1);
   render();
 }
+
 function render(){
-  const day=manifest.days[dayIdx];
-  const n=String(pageIdx+1).padStart(2,'0');
-  img.src='days/'+day.dir+'/page-'+n+'.png';
+  const item=seq[pos], day=manifest.days[dayIdx];
   document.getElementById('dtitle').textContent='Day '+day.day+' · '+day.title;
-  document.getElementById('ind').textContent=(pageIdx+1)+' / '+day.pages;
+  document.getElementById('ind').textContent=(pos+1)+' / '+seq.length;
+  if(item.type==='img'){
+    quizEl.style.display='none'; img.style.display='block';
+    img.src=item.src;
+  }else{
+    img.style.display='none';
+    renderQuiz(item);
+  }
 }
+
+function renderQuiz(item){
+  quizEl.style.display='flex';
+  quizEl.innerHTML=
+    '<div class="qtag">❓ 自测</div>'+
+    '<div class="qtext">'+item.q+'</div>'+
+    item.options.map((o,i)=>'<div class="opt" data-i="'+i+'"><span class="optnum">'+(i+1)+'</span><span>'+o+'</span></div>').join('')+
+    '<div class="verdict" id="verdict"></div>';
+  let answered=false;
+  quizEl.querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      if(answered) return; answered=true;
+      const pick=+el.dataset.i, ok=pick===item.answer;
+      quizEl.querySelectorAll('.opt').forEach(o2=>{
+        const oi=+o2.dataset.i;
+        if(oi===item.answer) o2.classList.add('right');
+        else if(oi===pick) o2.classList.add('wrong');
+        else o2.classList.add('dim');
+      });
+      const v=document.getElementById('verdict');
+      v.style.display='block';
+      v.innerHTML='<div class="vhead '+(ok?'ok':'no')+'">'+(ok?'✅ 答对了':'❌ 答错了')+'</div>'+
+        '<div class="vexp">'+item.explain+'</div>'+
+        '<button class="vbtn" onclick="closeQuiz()">'+(pos<seq.length-1?'继续 →':'完成 🎉')+'</button>';
+      v.scrollIntoView({behavior:'smooth'});
+    };
+  });
+}
+function closeQuiz(){ nav(1); }
+
 document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-touchX;
