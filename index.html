@@ -41,15 +41,30 @@
   .vexp{font-size:15px;color:var(--ink);line-height:1.7;border-top:1px solid rgba(30,30,30,.15);padding-top:14px;}
   .vbtn{display:block;margin:26px auto 0;padding:13px 44px;font-size:16px;font-weight:700;color:#fff;
     background:var(--primary);border:none;border-radius:24px;}
+  /* 成绩页 */
+  .hbtn{font-size:14px;color:var(--gray);background:transparent;border:1px solid #ddd;border-radius:6px;padding:4px 10px;margin-right:8px;}
+  #stats{position:fixed;inset:0;display:none;flex-direction:column;background:var(--paper);z-index:40;
+    padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 28px);overflow-y:auto;}
+  .stitle{font-size:22px;font-weight:900;color:var(--primary);margin-bottom:6px;}
+  .ssub{font-size:14px;color:var(--gray);line-height:1.7;margin-bottom:22px;}
+  .srow{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(30,30,30,.12);
+    padding:13px 2px;font-size:17px;}
+  .srow b{color:var(--primary);}
+  .srow .bad{color:var(--accent);font-size:14px;margin-top:4px;line-height:1.5;}
+  .sempty{color:var(--gray);font-size:15px;text-align:center;margin-top:60px;line-height:2;}
 </style>
 </head>
 <body>
 <header>
   <span class="title" id="dtitle">每日财经课</span>
-  <select id="picker" onchange="goDay(+this.value)"></select>
+  <span>
+    <button class="hbtn" onclick="showStats()">成绩</button>
+    <select id="picker" onchange="goDay(+this.value)"></select>
+  </span>
 </header>
 <div id="stage"><img id="page" alt=""></div>
 <div id="quiz"></div>
+<div id="stats"></div>
 <div class="zone" id="prev" onclick="nav(-1)"></div>
 <div class="zone" id="next" onclick="nav(1)"></div>
 <div id="ind"></div>
@@ -128,6 +143,7 @@ function renderQuiz(item){
     el.onclick=()=>{
       if(answered) return; answered=true;
       const pick=+el.dataset.i, ok=pick===item.answer;
+      saveResult(item, ok);
       quizEl.querySelectorAll('.opt').forEach(o2=>{
         const oi=+o2.dataset.i;
         if(oi===item.answer) o2.classList.add('right');
@@ -144,6 +160,70 @@ function renderQuiz(item){
   });
 }
 function closeQuiz(){ quizEl.style.display='none'; nav(1); }
+
+/* ===== 成绩记录与成绩页 ===== */
+function loadResults(){ try{return JSON.parse(localStorage.getItem('caijing-results')||'{}');}catch(e){return {};} }
+function saveResult(item, ok){
+  try{
+    const day=manifest.days[dayIdx];
+    const all=loadResults();
+    const key='day'+String(day.day).padStart(2,'0');
+    const r=all[key]||{day:day.day,title:day.title,answers:{}};
+    r.answers[item.q]=ok?'1':'0';   // 同一题重答覆盖旧记录
+    r.ts=Date.now();
+    all[key]=r;
+    localStorage.setItem('caijing-results',JSON.stringify(all));
+  }catch(e){}
+}
+function buildReport(){
+  const all=loadResults(), keys=Object.keys(all).sort();
+  const now=new Date(), pad=n=>String(n).padStart(2,'0');
+  let txt='## 网页自测成绩（'+now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+'）\n';
+  keys.forEach(k=>{
+    const r=all[k], qs=Object.keys(r.answers);
+    const correct=qs.filter(q=>r.answers[q]==='1');
+    const wrong=qs.filter(q=>r.answers[q]==='0');
+    txt+='\n- Day '+r.day+' · '+r.title+'：'+correct.length+'/'+qs.length;
+    wrong.forEach(q=>{ txt+='（错：'+q+'）'; });
+  });
+  return keys.length?txt:'（还没有答题记录）';
+}
+function showStats(){
+  const all=loadResults(), keys=Object.keys(all).sort();
+  const el=document.getElementById('stats');
+  let html='<div class="stitle">📊 我的自测成绩</div>'+
+    '<div class="ssub">成绩只存在这台手机的浏览器里。点下方「复制成绩」，粘到 Obsidian 的 财经/成绩.md，每周复盘日上午 10 点会读取并做个性化复盘。</div>';
+  if(!keys.length){
+    html+='<div class="sempty">还没有答题记录<br>回到课程里答几道题就有了</div>';
+  }else{
+    keys.forEach(k=>{
+      const r=all[k], qs=Object.keys(r.answers);
+      const correct=qs.filter(q=>r.answers[q]==='1').length;
+      const wrong=qs.filter(q=>r.answers[q]==='0');
+      html+='<div class="srow"><span>Day '+r.day+' · '+r.title+'</span><b>'+correct+' / '+qs.length+'</b></div>';
+      wrong.forEach(q=>{ html+='<div class="srow" style="border:none;padding-top:0"><span class="bad">错：'+q+'</span></div>'; });
+    });
+  }
+  html+='<button class="vbtn" id="copyBtn" onclick="copyResults()">复制成绩</button>'+
+        '<button class="vbtn" style="background:#fff;color:var(--primary);border:2px solid var(--primary)" onclick="closeStats()">返回课程</button>';
+  el.innerHTML=html;
+  el.style.display='flex';
+}
+function closeStats(){ document.getElementById('stats').style.display='none'; }
+function copyResults(){
+  const txt=buildReport(), btn=document.getElementById('copyBtn');
+  const done=()=>{ if(btn) btn.textContent='已复制 ✓ 去 Obsidian 粘贴'; };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){}
+  document.body.removeChild(ta);
+}
 
 document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{
