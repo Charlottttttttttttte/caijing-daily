@@ -143,7 +143,7 @@ function renderQuiz(item){
     };
   });
 }
-function closeQuiz(){ nav(1); }
+function closeQuiz(){ quizEl.style.display='none'; nav(1); }
 
 document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{
