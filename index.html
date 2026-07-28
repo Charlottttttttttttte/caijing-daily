@@ -192,7 +192,7 @@ function showStats(){
   const all=loadResults(), keys=Object.keys(all).sort();
   const el=document.getElementById('stats');
   let html='<div class="stitle">📊 我的自测成绩</div>'+
-    '<div class="ssub">成绩只存在这台手机的浏览器里。点下方「复制成绩」，粘到 Obsidian 的 财经/成绩.md，每周复盘日上午 10 点会读取并做个性化复盘。</div>';
+    '<div class="ssub">成绩只存在这台手机的浏览器里。点「同步到 Obsidian」自动写入 财经/成绩.md（需 Advanced URI 插件）；每周复盘日上午 10 点会读取并做个性化复盘。</div>';
   if(!keys.length){
     html+='<div class="sempty">还没有答题记录<br>回到课程里答几道题就有了</div>';
   }else{
@@ -204,12 +204,21 @@ function showStats(){
       wrong.forEach(q=>{ html+='<div class="srow" style="border:none;padding-top:0"><span class="bad">错：'+q+'</span></div>'; });
     });
   }
-  html+='<button class="vbtn" id="copyBtn" onclick="copyResults()">复制成绩</button>'+
+  html+='<button class="vbtn" onclick="syncToObsidian()">同步到 Obsidian</button>'+
+        '<button class="vbtn" style="background:#fff;color:var(--primary);border:2px solid var(--primary)" id="copyBtn" onclick="copyResults()">复制成绩（备用）</button>'+
         '<button class="vbtn" style="background:#fff;color:var(--primary);border:2px solid var(--primary)" onclick="closeStats()">返回课程</button>';
   el.innerHTML=html;
   el.style.display='flex';
 }
 function closeStats(){ document.getElementById('stats').style.display='none'; }
+function syncToObsidian(){
+  const txt='\n'+buildReport()+'\n';
+  const url='obsidian://advanced-uri?vault=Charlotte'
+    +'&filepath='+encodeURIComponent('LLM-Wiki/raw/learning/财经/成绩.md')
+    +'&mode=append'
+    +'&data='+encodeURIComponent(txt);
+  window.location.href=url;
+}
 function copyResults(){
   const txt=buildReport(), btn=document.getElementById('copyBtn');
   const done=()=>{ if(btn) btn.textContent='已复制 ✓ 去 Obsidian 粘贴'; };
