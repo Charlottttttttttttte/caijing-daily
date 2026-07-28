@@ -17,6 +17,30 @@
       "title": "利润表",
       "dir": "day03-利润表",
       "pages": 10
+    },
+    {
+      "day": 4,
+      "title": "现金流量表",
+      "dir": "day04-现金流量表",
+      "pages": 10
+    },
+    {
+      "day": 5,
+      "title": "三表成网",
+      "dir": "day05-三表成网",
+      "pages": 10
+    },
+    {
+      "day": 6,
+      "title": "一周全景",
+      "dir": "day06-一周全景",
+      "pages": 11
+    },
+    {
+      "day": 7,
+      "title": "周复盘",
+      "dir": "day07-周复盘",
+      "pages": 10
     }
   ]
 }
