@@ -16,7 +16,8 @@
   .title{font-size:15px;font-weight:700;color:var(--primary);}
   select{font-size:14px;color:var(--gray);background:transparent;border:1px solid #ddd;border-radius:6px;padding:3px 6px;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
-  #page{max-width:100vw;max-height:100vh;object-fit:contain;user-select:none;-webkit-user-drag:none;}
+  #page{max-width:100vw;max-height:100vh;object-fit:contain;user-select:none;-webkit-user-drag:none;transition:opacity .18s;}
+  #page.loading{opacity:.35;}
   .zone{position:fixed;top:0;bottom:0;width:30%;z-index:10;}
   #prev{left:0;} #next{right:0;}
   #ind{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;
@@ -87,6 +88,8 @@ async function goDay(i){
   let off=0;
   quizzes.forEach(q=>seq.splice(Math.min(q.after+off++,seq.length),0,{type:'quiz',...q}));
   pos=0; render();
+  // 后台预加载当天全部图片，翻页时直接从缓存出图
+  seq.forEach(it=>{ if(it.type==='img'){ const im=new Image(); im.src=it.src; } });
 }
 
 function nav(d){
@@ -101,7 +104,12 @@ function render(){
   document.getElementById('ind').textContent=(pos+1)+' / '+seq.length;
   if(item.type==='img'){
     quizEl.style.display='none'; img.style.display='block';
-    img.src=item.src;
+    if(img.getAttribute('src')!==item.src){
+      img.classList.add('loading');
+      img.onload=()=>img.classList.remove('loading');
+      img.onerror=()=>img.classList.remove('loading');
+      img.src=item.src;
+    }
   }else{
     img.style.display='none';
     renderQuiz(item);
