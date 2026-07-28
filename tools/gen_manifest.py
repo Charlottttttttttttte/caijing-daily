@@ -9,7 +9,7 @@ for d in sorted((site / "days").iterdir()):
     m = re.match(r"day(\d+)-(.+)", d.name)
     if not m or not d.is_dir():
         continue
-    pages = len(list(d.glob("page-*.png")))
+    pages = len(list(d.glob("page-*.webp"))) or len(list(d.glob("page-*.png")))
     if pages:
         days.append({"day": int(m.group(1)), "title": m.group(2), "dir": d.name, "pages": pages})
 days.sort(key=lambda x: x["day"])
