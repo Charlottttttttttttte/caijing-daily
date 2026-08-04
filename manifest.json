@@ -83,6 +83,48 @@
       "title": "周复盘",
       "dir": "day14-周复盘",
       "pages": 10
+    },
+    {
+      "day": 15,
+      "title": "央行的角色",
+      "dir": "day15-央行的角色",
+      "pages": 10
+    },
+    {
+      "day": 16,
+      "title": "钱的价格",
+      "dir": "day16-钱的价格",
+      "pages": 10
+    },
+    {
+      "day": 17,
+      "title": "钱毛了",
+      "dir": "day17-钱毛了",
+      "pages": 10
+    },
+    {
+      "day": 18,
+      "title": "钱从哪来",
+      "dir": "day18-钱从哪来",
+      "pages": 10
+    },
+    {
+      "day": 19,
+      "title": "央行工具箱",
+      "dir": "day19-央行工具箱",
+      "pages": 10
+    },
+    {
+      "day": 20,
+      "title": "宏观仪表盘",
+      "dir": "day20-宏观仪表盘",
+      "pages": 11
+    },
+    {
+      "day": 21,
+      "title": "周复盘",
+      "dir": "day21-周复盘",
+      "pages": 9
     }
   ]
 }
