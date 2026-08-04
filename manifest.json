@@ -125,6 +125,48 @@
       "title": "周复盘",
       "dir": "day21-周复盘",
       "pages": 9
+    },
+    {
+      "day": 22,
+      "title": "好公司三问",
+      "dir": "day22-好公司三问",
+      "pages": 9
+    },
+    {
+      "day": 23,
+      "title": "读茅台MD&A",
+      "dir": "day23-读茅台MD&A",
+      "pages": 10
+    },
+    {
+      "day": 24,
+      "title": "算茅台五个指标",
+      "dir": "day24-算茅台五个指标",
+      "pages": 10
+    },
+    {
+      "day": 25,
+      "title": "估值入门",
+      "dir": "day25-估值入门",
+      "pages": 10
+    },
+    {
+      "day": 26,
+      "title": "写你的mini公司分析",
+      "dir": "day26-写你的mini公司分析",
+      "pages": 9
+    },
+    {
+      "day": 27,
+      "title": "答辩日",
+      "dir": "day27-答辩日",
+      "pages": 9
+    },
+    {
+      "day": 28,
+      "title": "结营",
+      "dir": "day28-结营",
+      "pages": 9
     }
   ]
 }
