@@ -22,8 +22,17 @@
   #page.loading{opacity:.35;}
   .zone{position:fixed;top:0;bottom:0;width:30%;z-index:10;}
   #prev{left:0;} #next{right:0;}
+  /* 可见翻页箭头 */
+  .nav-btn{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:44px;height:44px;
+    border-radius:50%;border:2px solid rgba(30,30,30,.25);background:rgba(255,255,255,.82);
+    color:var(--primary);font-size:20px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);user-select:none;-webkit-user-drag:none;touch-action:manipulation;}
+  #btnPrev{left:10px;} #btnNext{right:10px;}
+  .nav-btn.hidden{display:none;}
   #ind{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;
     font-size:13px;color:var(--gray);z-index:20;letter-spacing:1px;}
+  #ind .pill{display:inline-block;background:rgba(255,255,255,.92);border:1px solid rgba(30,30,30,.18);
+    border-radius:999px;padding:5px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);}
   #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;color:var(--gray);font-size:15px;padding:40px;text-align:center;}
   /* 自测页 */
   #quiz{position:fixed;inset:0;display:none;flex-direction:column;background:var(--paper);z-index:15;
@@ -68,10 +77,12 @@
 <div id="stats"></div>
 <div class="zone" id="prev" onclick="nav(-1)"></div>
 <div class="zone" id="next" onclick="nav(1)"></div>
-<div id="ind"></div>
+<button class="nav-btn" id="btnPrev" onclick="nav(-1)" aria-label="上一页">‹</button>
+<button class="nav-btn" id="btnNext" onclick="nav(1)" aria-label="下一页">›</button>
+<div id="ind"><span class="pill" id="indPill">1 / 1</span></div>
 <div id="err">课程内容加载失败，检查网络后刷新</div>
 <script>
-let manifest=null, dayIdx=-1, seq=[], pos=0, touchX=0;
+let manifest=null, dayIdx=-1, seq=[], pos=0, touchX=0, touchY=0;
 const img=document.getElementById('page'), quizEl=document.getElementById('quiz');
 
 async function boot(){
@@ -130,7 +141,10 @@ function nav(d){
 function render(){
   const item=seq[pos], day=manifest.days[dayIdx];
   document.getElementById('dtitle').textContent='Day '+day.day+' · '+day.title;
-  document.getElementById('ind').textContent=(pos+1)+' / '+seq.length;
+  const pill=document.getElementById('indPill');
+  pill.textContent=(pos+1)+' / '+seq.length+(seq.length>1?' · 左右滑动翻页':'');
+  document.getElementById('btnPrev').classList.toggle('hidden', pos<=0);
+  document.getElementById('btnNext').classList.toggle('hidden', pos>=seq.length-1);
   if(item.type==='img'){
     quizEl.style.display='none'; img.style.display='block';
     if(img.getAttribute('src')!==item.src){
@@ -248,10 +262,12 @@ function fallbackCopy(txt,done){
   document.body.removeChild(ta);
 }
 
-document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;},{passive:true});
 document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-touchX;
-  if(Math.abs(dx)>50) nav(dx<0?1:-1);
+  const dy=e.changedTouches[0].clientY-touchY;
+  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) nav(dx<0?1:-1);
+  else if(Math.abs(dy)>60 && Math.abs(dy)>Math.abs(dx)) nav(dy<0?1:-1); // 上下滑动也翻页
 },{passive:true});
 boot();
 </script>
