@@ -11,10 +11,12 @@
   :root{--paper:#FAF7F2;--primary:#2D3A8C;--accent:#E8613C;--ink:#1E1E1E;--gray:#8B8B8B;--soft:#C9CFEC;}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;background:var(--paper);font-family:"PingFang SC",sans-serif;overscroll-behavior:none;}
-  header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
-    padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;z-index:20;background:linear-gradient(rgba(250,247,242,.95),rgba(250,247,242,0));}
-  .title{font-size:15px;font-weight:700;color:var(--primary);}
-  select{font-size:14px;color:var(--gray);background:transparent;border:1px solid #ddd;border-radius:6px;padding:3px 6px;}
+  header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
+    padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;z-index:20;background:linear-gradient(rgba(250,247,242,.95),rgba(250,247,242,0));}
+  header span{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;}
+  .title{flex:0 1 auto;min-width:0;max-width:52%;font-size:13px;font-weight:700;color:var(--primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hbtn{flex:0 0 auto;font-size:13px;color:var(--gray);background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 9px;}
+  select{flex:0 1 auto;min-width:0;max-width:150px;font-size:12px;color:var(--primary);background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 5px;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   #page{max-width:100vw;max-height:100vh;object-fit:contain;user-select:none;-webkit-user-drag:none;transition:opacity .18s;}
   #page.loading{opacity:.35;}
@@ -42,7 +44,6 @@
   .vbtn{display:block;margin:26px auto 0;padding:13px 44px;font-size:16px;font-weight:700;color:#fff;
     background:var(--primary);border:none;border-radius:24px;}
   /* 成绩页 */
-  .hbtn{font-size:14px;color:var(--gray);background:transparent;border:1px solid #ddd;border-radius:6px;padding:4px 10px;margin-right:8px;}
   #stats{position:fixed;inset:0;display:none;flex-direction:column;background:var(--paper);z-index:40;
     padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 28px);overflow-y:auto;}
   .stitle{font-size:22px;font-weight:900;color:var(--primary);margin-bottom:6px;}
