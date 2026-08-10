@@ -24,13 +24,8 @@
   #page.loading{opacity:.35;}
   .zone{position:fixed;top:0;bottom:0;width:30%;z-index:10;}
   #prev{left:0;} #next{right:0;}
-  /* 可见翻页箭头 */
-  .nav-btn{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:44px;height:44px;
-    border-radius:50%;border:2px solid rgba(30,30,30,.25);background:rgba(255,255,255,.82);
-    color:var(--primary);font-size:20px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 2px 8px rgba(0,0,0,.08);user-select:none;-webkit-user-drag:none;touch-action:manipulation;}
-  #btnPrev{left:10px;} #btnNext{right:10px;}
-  .nav-btn.hidden{display:none;}
+  .zone{position:fixed;top:0;bottom:0;width:30%;z-index:10;}
+  #prev{left:0;} #next{right:0;}
   #ind{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);left:0;right:0;text-align:center;
     font-size:13px;color:var(--gray);z-index:20;letter-spacing:1px;}
   #ind .pill{display:inline-block;background:rgba(255,255,255,.92);border:1px solid rgba(30,30,30,.18);
@@ -79,8 +74,6 @@
 <div id="stats"></div>
 <div class="zone" id="prev" onclick="nav(-1)"></div>
 <div class="zone" id="next" onclick="nav(1)"></div>
-<button class="nav-btn" id="btnPrev" onclick="nav(-1)" aria-label="上一页">‹</button>
-<button class="nav-btn" id="btnNext" onclick="nav(1)" aria-label="下一页">›</button>
 <div id="ind"><span class="pill" id="indPill">1 / 1</span></div>
 <div id="err">课程内容加载失败，检查网络后刷新</div>
 <script>
@@ -145,8 +138,6 @@ function render(){
   document.getElementById('dtitle').textContent='Day '+day.day+' · '+day.title;
   const pill=document.getElementById('indPill');
   pill.textContent=(pos+1)+' / '+seq.length+(seq.length>1?' · 左右滑动翻页':'');
-  document.getElementById('btnPrev').classList.toggle('hidden', pos<=0);
-  document.getElementById('btnNext').classList.toggle('hidden', pos>=seq.length-1);
   if(item.type==='img'){
     quizEl.style.display='none'; img.style.display='block';
     if(img.getAttribute('src')!==item.src){
