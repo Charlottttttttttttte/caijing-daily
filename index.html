@@ -83,8 +83,21 @@ async function boot(){
       o.value=i; o.textContent='Day '+d.day+' · '+d.title;
       sel.appendChild(o);
     });
-    goDay(manifest.days.length-1);
+    goDay(targetDay());
   }catch(e){ document.getElementById('err').style.display='flex'; }
+}
+
+// 支持 ?day=N 深链定位到指定课程（N 为 1-based 天数），缺省打开最后一课
+function targetDay(){
+  try{
+    const m=location.search.match(/[?&]day=(\d+)/);
+    if(m){
+      const n=+m[1];
+      const idx=manifest.days.findIndex(d=>d.day===n);
+      if(idx>=0) return idx;
+    }
+  }catch(e){}
+  return manifest.days.length-1;
 }
 
 async function goDay(i){
